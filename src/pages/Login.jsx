@@ -36,7 +36,9 @@ export default function Login() {
     try {
       await login(email.trim().toLowerCase(), password);
       toast.success("Welcome back.");
-      navigate(from, { replace: true }); // <--- Proper React Router navigation
+
+      // FORCE PRODUCTION RELOAD
+      window.location.href = "/dashboard";
     } catch (err) {
       toast.error(getApiError(err));
       setSubmitting(false);
