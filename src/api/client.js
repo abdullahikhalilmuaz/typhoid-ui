@@ -2,7 +2,7 @@ import axios from "axios";
 
 const baseURL =
   import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") ||
-  "VITE_API_BASE_URL=https://typhoid-backend-server.onrender.com";
+  "https://typhoid-backend-server.onrender.com";
 
 export const api = axios.create({
   baseURL,

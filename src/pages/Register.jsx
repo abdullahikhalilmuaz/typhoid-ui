@@ -47,10 +47,11 @@ export default function Register() {
         form.password,
       );
       toast.success("Account created.");
-      navigate("/dashboard", { replace: true });
+      setTimeout(() => {
+        window.location.href = "/dashboard";
+      }, 500);
     } catch (err) {
       toast.error(getApiError(err));
-    } finally {
       setSubmitting(false);
     }
   };
@@ -141,7 +142,6 @@ export default function Register() {
             Already have an account? <Link to="/login">Sign in</Link>
           </p>
         </div>
-
         <div className="auth-footer"></div>
       </div>
     </div>

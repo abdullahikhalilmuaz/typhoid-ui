@@ -29,7 +29,6 @@ export default function Login() {
     setErrors(next);
     return Object.keys(next).length === 0;
   };
-
   const onSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
@@ -37,10 +36,12 @@ export default function Login() {
     try {
       await login(email.trim().toLowerCase(), password);
       toast.success("Welcome back.");
-      navigate(from, { replace: true });
+      // Force a full browser reload to the dashboard
+      setTimeout(() => {
+        window.location.href = "/dashboard";
+      }, 500);
     } catch (err) {
       toast.error(getApiError(err));
-    } finally {
       setSubmitting(false);
     }
   };
@@ -122,9 +123,7 @@ export default function Login() {
             Don't have an account? <Link to="/register">Create one</Link>
           </p>
         </div>
-
-        <div className="auth-footer">
-        </div>
+        <div className="auth-footer"></div>
       </div>
     </div>
   );
