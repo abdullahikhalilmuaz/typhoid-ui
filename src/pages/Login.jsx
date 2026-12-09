@@ -36,16 +36,12 @@ export default function Login() {
     try {
       await login(email.trim().toLowerCase(), password);
       toast.success("Welcome back.");
-      // Force a full browser reload to the dashboard
-      setTimeout(() => {
-        window.location.href = "/dashboard";
-      }, 500);
+      navigate(from, { replace: true }); // <--- Proper React Router navigation
     } catch (err) {
       toast.error(getApiError(err));
       setSubmitting(false);
     }
   };
-
   return (
     <div className="auth-shell">
       <div className="auth-container">
