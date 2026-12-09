@@ -3,20 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { Loader2, Stethoscope } from "lucide-react";
 import api, { getApiError } from "../api/client";
 import { useToast } from "../context/ToastContext";
+import Disclaimer from "../components/Disclaimer";
 import { SYMPTOM_KEYS, SYMPTOM_LABELS } from "../utils/format";
 
 const INITIAL = {
-  age: "",
-  fever_days: "",
-  temperature_c: "",
-  headache: 0,
-  weakness: 0,
-  abdominal_pain: 0,
-  diarrhea: 0,
-  constipation: 0,
-  vomiting: 0,
-  appetite_loss: 0,
-  chills: 0,
+  age: "", fever_days: "", temperature_c: "",
+  headache: 0, weakness: 0, abdominal_pain: 0, diarrhea: 0,
+  constipation: 0, vomiting: 0, appetite_loss: 0, chills: 0,
 };
 
 const validate = (data) => {
@@ -25,19 +18,14 @@ const validate = (data) => {
 
   if (Number.isNaN(num(data.age))) e.age = "Age is required.";
   else if (!Number.isInteger(num(data.age))) e.age = "Must be a whole number.";
-  else if (num(data.age) < 5 || num(data.age) > 80)
-    e.age = "Must be between 5 and 80.";
+  else if (num(data.age) < 5 || num(data.age) > 80) e.age = "Must be between 5 and 80.";
 
   if (Number.isNaN(num(data.fever_days))) e.fever_days = "Fever days required.";
-  else if (!Number.isInteger(num(data.fever_days)))
-    e.fever_days = "Must be a whole number.";
-  else if (num(data.fever_days) < 0 || num(data.fever_days) > 14)
-    e.fever_days = "Must be between 0 and 14.";
+  else if (!Number.isInteger(num(data.fever_days))) e.fever_days = "Must be a whole number.";
+  else if (num(data.fever_days) < 0 || num(data.fever_days) > 14) e.fever_days = "Must be between 0 and 14.";
 
-  if (Number.isNaN(num(data.temperature_c)))
-    e.temperature_c = "Temperature is required.";
-  else if (num(data.temperature_c) < 35.5 || num(data.temperature_c) > 41.5)
-    e.temperature_c = "Must be between 35.5 and 41.5 °C.";
+  if (Number.isNaN(num(data.temperature_c))) e.temperature_c = "Temperature is required.";
+  else if (num(data.temperature_c) < 35.5 || num(data.temperature_c) > 41.5) e.temperature_c = "Must be between 35.5 and 41.5 °C.";
 
   return e;
 };
@@ -46,6 +34,8 @@ export default function NewPrediction() {
   const [form, setForm] = useState(INITIAL);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const [isWakingUp, setIsWakingUp] = useState(false); // NEW STATE
+  
   const navigate = useNavigate();
   const toast = useToast();
 
@@ -80,6 +70,13 @@ export default function NewPrediction() {
     };
 
     setSubmitting(true);
+    setIsWakingUp(false);
+
+    // If the request takes more than 7 seconds, show the "waking up" message
+    const wakeUpTimer = setTimeout(() => {
+      setIsWakingUp(true);
+    }, 7000);
+
     try {
       const { data } = await api.post("/api/predictions", payload);
       toast.success("Synthetic prediction complete.");
@@ -89,6 +86,8 @@ export default function NewPrediction() {
     } catch (err) {
       toast.error(getApiError(err));
     } finally {
+      clearTimeout(wakeUpTimer); // Stop the timer
+      setIsWakingUp(false);
       setSubmitting(false);
     }
   };
@@ -98,74 +97,48 @@ export default function NewPrediction() {
       <header className="page-header">
         <h1 className="page-title">New synthetic prediction</h1>
         <p className="page-subtitle">
-          Fill in the symptom values and submit. Predictions are produced by a
-          model trained on synthetic data.
+          Fill in the symptom values and submit. Predictions are produced by a model
+          trained on synthetic data.
         </p>
       </header>
+
+      <Disclaimer />
 
       <form onSubmit={onSubmit} className="form-card" noValidate>
         <section>
           <h2 className="form-section-title">Measurements</h2>
           <div className="form-grid">
             <div>
-              <label className="label" htmlFor="age">
-                Age (years)
-              </label>
+              <label className="label" htmlFor="age">Age (years)</label>
               <input
-                id="age"
-                type="number"
-                min={5}
-                max={80}
-                step={1}
+                id="age" type="number" min={5} max={80} step={1}
                 className={`input${errors.age ? " input-error" : ""}`}
-                value={form.age}
-                onChange={onChangeNumeric("age")}
-                placeholder="5 – 80"
-                disabled={submitting}
+                value={form.age} onChange={onChangeNumeric("age")}
+                placeholder="5 – 80" disabled={submitting}
               />
               {errors.age && <p className="error-text">{errors.age}</p>}
             </div>
 
             <div>
-              <label className="label" htmlFor="fever_days">
-                Fever days
-              </label>
+              <label className="label" htmlFor="fever_days">Fever days</label>
               <input
-                id="fever_days"
-                type="number"
-                min={0}
-                max={14}
-                step={1}
+                id="fever_days" type="number" min={0} max={14} step={1}
                 className={`input${errors.fever_days ? " input-error" : ""}`}
-                value={form.fever_days}
-                onChange={onChangeNumeric("fever_days")}
-                placeholder="0 – 14"
-                disabled={submitting}
+                value={form.fever_days} onChange={onChangeNumeric("fever_days")}
+                placeholder="0 – 14" disabled={submitting}
               />
-              {errors.fever_days && (
-                <p className="error-text">{errors.fever_days}</p>
-              )}
+              {errors.fever_days && <p className="error-text">{errors.fever_days}</p>}
             </div>
 
             <div>
-              <label className="label" htmlFor="temperature_c">
-                Temperature (°C)
-              </label>
+              <label className="label" htmlFor="temperature_c">Temperature (°C)</label>
               <input
-                id="temperature_c"
-                type="number"
-                min={35.5}
-                max={41.5}
-                step={0.1}
+                id="temperature_c" type="number" min={35.5} max={41.5} step={0.1}
                 className={`input${errors.temperature_c ? " input-error" : ""}`}
-                value={form.temperature_c}
-                onChange={onChangeNumeric("temperature_c")}
-                placeholder="35.5 – 41.5"
-                disabled={submitting}
+                value={form.temperature_c} onChange={onChangeNumeric("temperature_c")}
+                placeholder="35.5 – 41.5" disabled={submitting}
               />
-              {errors.temperature_c && (
-                <p className="error-text">{errors.temperature_c}</p>
-              )}
+              {errors.temperature_c && <p className="error-text">{errors.temperature_c}</p>}
             </div>
           </div>
         </section>
@@ -187,13 +160,15 @@ export default function NewPrediction() {
 
         <div className="form-footer">
           <p className="form-footer-hint">
-            All fields required. Yes = 1, No = 0.
+            {isWakingUp 
+              ? "Waking up the AI server from sleep. This can take up to 60 seconds on the first request..." 
+              : "All fields required. Yes = 1, No = 0."}
           </p>
           <button type="submit" className="btn-primary" disabled={submitting}>
             {submitting ? (
               <>
-                <Loader2 style={{ animation: "spin 1s linear infinite" }} />
-                Predicting…
+                <Loader2 className="animate-spin" />
+                {isWakingUp ? "Waking up AI server..." : "Predicting…"}
               </>
             ) : (
               <>
@@ -215,16 +190,14 @@ function YesNoRow({ label, value, onChange, disabled }) {
       <span className="yn-label">{label}</span>
       <div className="yn-switch">
         <button
-          type="button"
-          disabled={disabled}
+          type="button" disabled={disabled}
           onClick={() => onChange(0)}
           className={`yn-btn${v === 0 ? " active-no" : ""}`}
         >
           No
         </button>
         <button
-          type="button"
-          disabled={disabled}
+          type="button" disabled={disabled}
           onClick={() => onChange(1)}
           className={`yn-btn${v === 1 ? " active-yes" : ""}`}
         >
